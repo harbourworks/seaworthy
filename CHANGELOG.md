@@ -2,6 +2,12 @@
 
 All notable changes to seaworthy-cli. Versions follow [semantic versioning](https://semver.org); while it's 0.x, a minor version can change behaviour.
 
+## 0.8.0 (1 December 2026)
+
+A new check for Supabase row-level security policies that trust data users can change.
+
+- **SW-D06:** Supabase policies that trust `user_metadata`. Any signed-in user can edit their own `user_metadata` with `supabase.auth.updateUser`, so a policy that reads a role or flag from it can be passed by anyone. A policy in your migrations (or `supabase db dump` output) whose `using` or `with check` reads `user_metadata` from `auth.jwt()`, `(select auth.jwt())` or `current_setting('request.jwt.claims')`, or reads `raw_user_meta_data` from `auth.users`, is reported as high, once per policy at its `create policy` line. Later `alter policy` and `drop policy` statements are followed, and when an `alter policy` added the problem the message says where. Policies only for `service_role` or a custom role, tables without row-level security (already SW-D01's finding) and helper functions a policy calls aren't checked.
+
 ## 0.7.3 (24 November 2026)
 
 Fewer false alarms from SW-D01, SW-P01, SW-S01 and SW-A02, and SW-D02 now checks policies created in loops.
